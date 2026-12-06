@@ -15,10 +15,10 @@
     Documentation   : https://stigaview.com/products/win11/v2r5/WN11-AU-000505/
 
 .TESTED ON
-    Date(s) Tested  :
+    Date(s) Tested  : 2026-12-06
     Tested By       : Anna Bamsey
     Systems Tested  : Windows 11 Pro (Azure VM)
-    PowerShell Ver. :
+    PowerShell Ver. : 5.1
 
 .USAGE
     Run in PowerShell as Administrator, then rescan with Tenable.
