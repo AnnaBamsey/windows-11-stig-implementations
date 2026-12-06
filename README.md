@@ -1,68 +1,56 @@
-# Windows 11 DISA STIG Implementations
+# Windows 11 STIG Implementations
 
-PowerShell scripts that apply 10 DISA STIG controls to a Windows 11 VM in Azure, each one verified with a Tenable compliance rescan. Completed as part of the Log(N) Pacific Cyber Range internship.
+I fixed 10 failed DISA STIG checks on a Windows 11 VM using PowerShell scripts, then confirmed each fix with a Tenable compliance scan. This was part of the Log(N) Pacific Cyber Range internship.
 
 | | |
 |---|---|
-| **Target** | Windows 11 Pro VM in Azure (lab environment) |
-| **Scanner** | Tenable Vulnerability Management, Advanced Network Scan |
+| **System** | Windows 11 Pro VM in Azure (lab) |
+| **Scanner** | Tenable Vulnerability Management |
 | **Audit** | DISA Microsoft Windows 11 STIG v2r11 |
-| **Result** | 10 failed controls fixed with PowerShell, all 10 passed on rescan |
+| **Scripts** | PowerShell 5.1 |
 
 ## Results
 
-| # | STIG ID | What it fixes | Before | After | Script |
-|---|---|---|---|---|---|
-| 1 | WN11-AU-000500 | Application event log size at least 32 MB | Failed | Passed | [View](scripts/WN11-AU-000500.ps1) |
-| 2 | WN11-AU-000505 | Security event log size large enough to keep a week of records | Failed | Passed | [View](scripts/WN11-AU-000505.ps1) |
-| 3 | WN11-AU-000510 | System event log size at least 32 MB | Failed | Passed | [View](scripts/WN11-AU-000510.ps1) |
-| 4 | WN11-CC-000005 | Camera access from the lock screen disabled | Failed | Passed | [View](scripts/WN11-CC-000005.ps1) |
-| 5 | WN11-CC-000010 | Lock screen slide shows disabled | Failed | Passed | [View](scripts/WN11-CC-000010.ps1) |
-| 6 | WN11-CC-000038 | WDigest authentication disabled, so credentials are not kept in memory in plain text | Failed | Passed | [View](scripts/WN11-CC-000038.ps1) |
-| 7 | WN11-CC-000066 | Command line data included in process creation events | Failed | Passed | [View](scripts/WN11-CC-000066.ps1) |
-| 8 | WN11-CC-000180 | AutoPlay turned off for non-volume devices such as phones and cameras | Failed | Passed | [View](scripts/WN11-CC-000180.ps1) |
-| 9 | WN11-CC-000185 | AutoRun commands blocked by default | Failed | Passed | [View](scripts/WN11-CC-000185.ps1) |
-| 10 | WN11-CC-000190 | AutoPlay disabled for all drives | Failed | Passed | [View](scripts/WN11-CC-000190.ps1) |
+| STIG ID | Description | Before | After | Script |
+|---|---|---|---|---|
+| WN11-AU-000500 | Application event log size must be at least 32 MB | Failed | Passed | [View](WN11-AU-000500.ps1) |
+| WN11-AU-000505 | Security event log size must be large enough | Failed | Passed | [View](WN11-AU-000505.ps1) |
+| WN11-AU-000510 | System event log size must be at least 32 MB | Failed | Passed | [View](WN11-AU-000510.ps1) |
+| WN11-CC-000005 | Camera access from the lock screen must be disabled | Failed | Passed | [View](WN11-CC-000005.ps1) |
+| WN11-CC-000010 | Lock screen slide shows must be disabled | Failed | Passed | [View](WN11-CC-000010.ps1) |
+| WN11-CC-000038 | WDigest authentication must be disabled | Failed | Passed | [View](WN11-CC-000038.ps1) |
+| WN11-CC-000066 | Command line data must be included in process creation events | Failed | Passed | [View](WN11-CC-000066.ps1) |
+| WN11-CC-000180 | AutoPlay must be turned off for non volume devices | Failed | Passed | [View](WN11-CC-000180.ps1) |
+| WN11-CC-000185 | AutoRun commands must be blocked | Failed | Passed | [View](WN11-CC-000185.ps1) |
+| WN11-CC-000190 | AutoPlay must be disabled for all drives | Failed | Passed | [View](WN11-CC-000190.ps1) |
 
-The baseline scan found 151 failed controls out of 258. These 10 were fixed first because each one is a single registry setting that can be applied and verified quickly.
+## Steps
 
-## Method
-
-1. Created a Windows 11 Pro VM in Azure and ran a baseline Tenable scan with the DISA Windows 11 STIG audit.
-2. Picked failed controls from the Audits tab and looked up each STIG ID to understand the required setting.
-3. For the first STIG (WN11-AU-000500), applied the fix by hand in Group Policy, rescanned to confirm it passed, then undid it and rescanned to confirm it failed again. This showed exactly which setting the audit checks.
-4. Wrote a PowerShell script for each control that creates the registry key if needed, sets the required value, and prints the result so it can be checked.
-5. Ran the scripts as Administrator and rescanned. All 10 controls passed.
+1. Created the VM and ran a baseline scan with the Windows 11 STIG audit.
+2. Chose 10 failed checks and looked up what setting each one needs.
+3. Fixed the first one by hand in Group Policy, rescanned to see it pass, then undid it to see it fail again. This showed me which registry value the scan reads.
+4. Wrote a PowerShell script for each STIG and ran them as Administrator.
+5. Rescanned. All 10 passed.
 
 ## Screenshots
 
-**Baseline: log size controls failed**
+**Before:** event log size checks failed
 
-![Baseline failed](01-baseline-failed.png)
+![Before](01-baseline-failed.png)
 
-**After the scripts: log size controls passed**
+**After:** event log size checks passed
 
-![Log size controls passed](02-au-passed.png)
+![Event logs passed](02-au-passed.png)
 
-**After the scripts: lock screen, WDigest and process command line controls passed**
+**After:** lock screen, WDigest and command line checks passed
 
-![CC controls passed](03-cc-passed.png)
+![CC checks passed](03-cc-passed.png)
 
-**After the scripts: AutoPlay and AutoRun controls passed**
+**After:** AutoPlay and AutoRun checks passed
 
-![AutoPlay controls passed](04-autoplay-passed.png)
+![AutoPlay passed](04-autoplay-passed.png)
 
-## What I Learned
+## Notes
 
-* The first scan returned almost nothing because Tenable could not open the registry remotely (REG_ERROR_HKLM_CONNECT). Windows blocks remote admin access for local accounts by default, so for this lab I set LocalAccountTokenFilterPolicy and started the Remote Registry service. That default exists for a good reason, so in a real environment I would use a domain account or a dedicated scan account instead.
-* The STIG text and the scanner's audit file do not always use the same value. The Security log STIG asks for at least 1024000 KB, while the Tenable audit checked for 5120000 KB, so I set the higher value to satisfy both.
-* Doing the first fix by hand before scripting it made the scripts easier to write, because I could see which registry value the audit was reading.
-* Several of these settings support threat hunting directly. WN11-CC-000066 is what puts full command lines into process creation events, which is the kind of evidence I relied on in my threat hunt reports.
-
-## Tools
-
-Microsoft Azure, Tenable Vulnerability Management, PowerShell 5.1, Group Policy Editor.
-
----
-
-*This work was done on a lab VM created for the Log(N) Pacific Cyber Range. No production systems were involved.*
+* The first scan could not read the registry (REG_ERROR_HKLM_CONNECT). For this lab I enabled LocalAccountTokenFilterPolicy and the Remote Registry service so the scanner could log in. In a real company a dedicated scan account would be used instead.
+* For the Security log, the STIG asks for 1024000 KB, but the Tenable audit checks for 5120000 KB. I set 5120000 so it meets both.
